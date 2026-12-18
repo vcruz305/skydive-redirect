@@ -1,0 +1,12 @@
+# Build artifacts
+/skydive-redirect
+/skydive-emu
+/bin/
+/dist/
+
+# Local certs, traces, and OS junk
+*.jsonl
+*.crt
+*.key
+*.pem
+.DS_Store

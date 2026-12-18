@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run tests
+        run: go test -race -count=1 ./...
+
+      - name: Build release archives (darwin arm64 + amd64)
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          make dist VERSION="$TAG"
+          ls -lh dist/
+          cat dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            dist/skydive-redirect_"$TAG"_darwin_arm64.tar.gz \
+            dist/skydive-redirect_"$TAG"_darwin_amd64.tar.gz \
+            dist/SHA256SUMS.txt \
+            --title "skydive-redirect $TAG" \
+            --generate-notes
